@@ -23,5 +23,22 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ids
     volumes: ["pgdata:/var/lib/postgresql/data"]
+  spark:
+    build: .
+    profiles: ["spark"]
+    depends_on: [kafka, postgres]
+    env_file: .env
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      POSTGRES_HOST: postgres
+    working_dir: /app
+    ports: ["4040:4040"]
+    volumes:
+      - ./streaming:/app/streaming
+      - ./checkpoints:/app/checkpoints
+      - ./models:/app/models
+      - ./reports:/app/reports
+      - ivycache:/ivy
 volumes:
   pgdata:
+  ivycache:
