@@ -4,4 +4,10 @@ __pycache__/
 .env
 mlruns/
 mlflow.db
-.ipynb_checkpoints/
+.ipynb_checkpoints/testing/.venv_deepchecks/
+.pytest_cache/
+testing/.venv_deepchecks/
+artifacts/model.pkl
+artifacts/jenkins/
+artifacts/deepchecks_test/
+checkpoints/
