@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ids-api-monitor
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [ids-detection]
+  selector:
+    matchLabels:
+      app: ids-api
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s

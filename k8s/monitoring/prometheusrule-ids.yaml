@@ -1,0 +1,46 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ids-rules
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: ids.rules
+    rules:
+    - alert: HighAttackRate
+      expr: >
+        sum(increase(ids_predictions_total{label="attack"}[10m]))
+        / clamp_min(sum(increase(ids_predictions_total[10m])), 1) > 0.5
+        and sum(increase(ids_predictions_total[10m])) >= 20
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Plus de 50 % d'attaques sur 10 min"
+    - alert: DriftDetected
+      expr: ids_drift_detected == 1
+      labels:
+        severity: warning
+      annotations:
+        summary: "Dérive des données détectée"
+    - alert: HighLatency
+      expr: histogram_quantile(0.99, sum(rate(ids_predict_latency_seconds_bucket[5m])) by (le)) > 2
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "p99 de /predict > 2 s"
+    - alert: PodCrash
+      expr: increase(kube_pod_container_status_restarts_total{namespace="ids-detection"}[10m]) > 0
+      labels:
+        severity: critical
+      annotations:
+        summary: "Un pod de l'API a redémarré"
+    - alert: MLPipelineFailed
+      expr: ids_ci_build_status == 0
+      labels:
+        severity: warning
+      annotations:
+        summary: "Dernier build du pipeline ML en échec"

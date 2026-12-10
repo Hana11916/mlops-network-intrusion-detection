@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-ids
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  ids-dashboard.json: |
+    {"uid": "ids-dashboard", "title": "IDS - Détection d'intrusions", "schemaVersion": 39, "refresh": "30s", "time": {"from": "now-1h", "to": "now"}, "panels": [
+      {"id": 1, "title": "Taux d'attaques", "type": "gauge", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 0, "w": 8, "h": 8}, "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.3}, {"color": "red", "value": 0.5}]}}, "overrides": []}, "options": {}, "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "ids_attack_rate_current", "legendFormat": ""}]},
+      {"id": 2, "title": "Prédictions par minute", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 8, "y": 0, "w": 16, "h": 8}, "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []}, "options": {}, "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "sum(rate(ids_predictions_total[1m])) by (label) * 60", "legendFormat": "{{label}}"}]},
+      {"id": 3, "title": "Latence p95 de /predict", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []}, "options": {}, "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "histogram_quantile(0.95, sum(rate(ids_predict_latency_seconds_bucket[5m])) by (le))", "legendFormat": "p95"}]},
+      {"id": 4, "title": "Dérive des données", "type": "timeseries", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []}, "options": {}, "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "ids_drift_score", "legendFormat": "score"}, {"refId": "B", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "ids_drift_detected", "legendFormat": "dérive détectée (0/1)"}]},
+      {"id": 5, "title": "Dernier build ML", "type": "stat", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 16, "w": 8, "h": 8}, "fieldConfig": {"defaults": {"unit": "short", "mappings": [{"type": "value", "options": {"0": {"text": "ÉCHEC", "color": "red"}, "1": {"text": "SUCCÈS", "color": "green"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []}, "options": {}, "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "prometheus"}, "expr": "ids_ci_build_status", "legendFormat": ""}]}
+    ]}
