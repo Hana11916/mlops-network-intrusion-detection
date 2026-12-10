@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
       - name: ids-api
-        image: ids-api:latest
-        imagePullPolicy: Never
+        image: nesrine111/ids-api:latest
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
         envFrom:

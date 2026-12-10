@@ -1,0 +1,64 @@
+pipeline {
+  agent any
+  environment {
+    DAGSHUB_USER = 'hanamezghani'            // le propriétaire du dépôt DagsHub
+    DAGSHUB_REPO = 'mlops-network-intrusion-detection'
+    MLFLOW_TRACKING_URI = "https://dagshub.com/${DAGSHUB_USER}/${DAGSHUB_REPO}.mlflow"
+    MLFLOW_TRACKING_USERNAME = "${DAGSHUB_USER}"
+    MLFLOW_TRACKING_PASSWORD = credentials('dagshub-token')
+    API_URL = 'http://192.168.49.2:30080'     // NodePort de l'API (minikube ip)
+    PUSHGATEWAY_URL = 'http://192.168.49.2:30091'
+    PATH = "/opt/venv-ids/bin:${env.PATH}"
+  }
+  stages {
+    stage('Checkout + dvc pull') {
+      steps {
+        checkout scm
+        sh '''
+          dvc remote modify origin --local auth basic
+          dvc remote modify origin --local user "$DAGSHUB_USER"
+          dvc remote modify origin --local password "$MLFLOW_TRACKING_PASSWORD"
+          dvc pull
+        '''
+      }
+    }
+    stage('Data Validation') { steps { sh 'python jenkins/validate_data.py' } }       // bloquant
+    stage('Data Drift Detection') {
+      steps {
+        sh 'python jenkins/drift_detection.py'
+        script { env.DRIFT_DETECTED = readFile('artifacts/jenkins/drift_result.txt').trim() }
+      }
+    }
+    stage('Training') {
+      when { expression { env.DRIFT_DETECTED == 'true' } }
+      steps { sh 'python jenkins/train_model.py' }
+    }
+    stage('Champion / Challenger') {
+      when { expression { env.DRIFT_DETECTED == 'true' } }
+      steps {
+        sh 'python jenkins/register_best_model.py'
+        script { env.PROMOTED = sh(returnStdout: true,
+                  script: "python -c \"import json;print(json.load(open('artifacts/jenkins/promotion.json'))['promoted'])\"").trim() }
+                   }
+    }
+    stage('Scenario Test') {
+      when { expression { env.DRIFT_DETECTED == 'true' } }
+      steps {
+        sh 'python jenkins/register_best_model.py --export-champion'
+        sh 'python test/test_attack_scenario.py'                                       // rouge si rappel insuffisant
+      }
+    }
+    stage('Publish drift') {
+      steps { sh 'python jenkins/publish_drift.py' }
+    }
+    stage('Trigger deploy') {
+      when { expression { env.DRIFT_DETECTED == 'true' && env.PROMOTED == 'True' } }
+      steps { build job: 'ids-deploy-pipeline', wait: false }
+    }
+  }
+  post {
+    success { sh 'python jenkins/push_metrics.py 1 || true' }
+    failure { sh 'python jenkins/push_metrics.py 0 || true' }
+    always  { archiveArtifacts artifacts: 'artifacts/jenkins/**', allowEmptyArchive: true }
+  }
+}

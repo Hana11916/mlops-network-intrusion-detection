@@ -1,0 +1,41 @@
+pipeline {
+  agent any
+  environment {
+    DAGSHUB_USER = 'hanamezghani'
+    DAGSHUB_REPO = 'mlops-network-intrusion-detection'
+    MLFLOW_TRACKING_URI = "https://dagshub.com/${DAGSHUB_USER}/${DAGSHUB_REPO}.mlflow"
+    MLFLOW_TRACKING_USERNAME = "${DAGSHUB_USER}"
+    MLFLOW_TRACKING_PASSWORD = credentials('dagshub-token')
+    IMAGE = 'TONCOMPTE/ids-api'
+    PATH = "/opt/venv-ids/bin:${env.PATH}"
+  }
+  stages {
+    stage('Export champion') {
+      steps { checkout scm; sh 'python jenkins/register_best_model.py --export-champion' }
+    }
+    stage('Build & push') {
+      steps {
+        script { env.TAG = "${env.BUILD_NUMBER}-${sh(returnStdout: true, script: 'git rev-parse --short HEAD').trim()}" }
+        withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh '''
+            echo "$P" | docker login -u "$U" --password-stdin
+            docker build -t $IMAGE:$TAG -f api/Dockerfile .
+            docker push $IMAGE:$TAG
+          '''
+        }
+      }
+    }
+    stage('Deploy') {
+      steps {
+        sh '''
+          kubectl set image deployment/ids-api ids-api=$IMAGE:$TAG -n ids-detection
+          kubectl annotate deployment/ids-api -n ids-detection kubernetes.io/change-cause="build $BUILD_NUMBER" --overwrite
+          kubectl rollout status deployment/ids-api -n ids-detection --timeout=300s
+        '''
+      }
+    }
+  }
+  post {
+    failure { sh 'kubectl rollout undo deployment/ids-api -n ids-detection || true' }   // retour arrière automatique
+  }
+}
