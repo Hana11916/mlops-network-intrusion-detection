@@ -459,4 +459,4 @@ mlops-network-intrusion-detection/
 
 ## Équipe
 
-Projet réalisé en équipe de trois.
+Projet réalisé en équipe de trois(Nesrine Gassara / Hana Mezghani / Amal Dammak / Classe 3IDSD ID )
