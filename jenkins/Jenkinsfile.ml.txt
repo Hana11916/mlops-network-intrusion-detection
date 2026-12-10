@@ -4,7 +4,7 @@ pipeline {
     DAGSHUB_USER = 'hanamezghani'            // le propriétaire du dépôt DagsHub
     DAGSHUB_REPO = 'mlops-network-intrusion-detection'
     MLFLOW_TRACKING_URI = "https://dagshub.com/${DAGSHUB_USER}/${DAGSHUB_REPO}.mlflow"
-    MLFLOW_TRACKING_USERNAME = "${DAGSHUB_USER}"
+    MLFLOW_TRACKING_USERNAME = 'nesrinegassara11'
     MLFLOW_TRACKING_PASSWORD = credentials('dagshub-token')
     API_URL = 'http://192.168.49.2:30080'     // NodePort de l'API (minikube ip)
     PUSHGATEWAY_URL = 'http://192.168.49.2:30091'
@@ -16,7 +16,7 @@ pipeline {
         checkout scm
         sh '''
           dvc remote modify origin --local auth basic
-          dvc remote modify origin --local user "$DAGSHUB_USER"
+          dvc remote modify origin --local user "nesrinegassara11"
           dvc remote modify origin --local password "$MLFLOW_TRACKING_PASSWORD"
           dvc pull
         '''

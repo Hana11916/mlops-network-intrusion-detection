@@ -4,7 +4,7 @@ pipeline {
     DAGSHUB_USER = 'hanamezghani'
     DAGSHUB_REPO = 'mlops-network-intrusion-detection'
     MLFLOW_TRACKING_URI = "https://dagshub.com/${DAGSHUB_USER}/${DAGSHUB_REPO}.mlflow"
-    MLFLOW_TRACKING_USERNAME = "${DAGSHUB_USER}"
+    MLFLOW_TRACKING_USERNAME = 'nesrinegassara11'
     MLFLOW_TRACKING_PASSWORD = credentials('dagshub-token')
     IMAGE = 'TONCOMPTE/ids-api'
     PATH = "/opt/venv-ids/bin:${env.PATH}"
