@@ -1,5 +1,15 @@
 # MLOps — Détection d'intrusions réseau en temps réel
 
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![DVC](https://img.shields.io/badge/DVC-data%20versioning-9A55F5)
+![MLflow](https://img.shields.io/badge/MLflow-tracking-0194E2?logo=mlflow&logoColor=white)
+![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-streaming-231F20?logo=apachekafka&logoColor=white)
+![Apache Spark](https://img.shields.io/badge/Apache%20Spark-Structured%20Streaming-E25A1C?logo=apachespark&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-database-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-minikube-326CE5?logo=kubernetes&logoColor=white)
+![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins&logoColor=white)
+
 Pipeline MLOps construit de bout en bout, du jeu de données brut jusqu'à la mise en production supervisée : versionnement du code et des données, entraînement et suivi de modèles, détection temps réel des attaques réseau avec Kafka et Spark Structured Streaming, API de scoring, déploiement Kubernetes, monitoring avec alertes Slack et CI/CD Jenkins.
 
 **Dataset : [CIC-IDS2017](https://www.unb.ca/cic/datasets/ids-2017.html)** — 8 fichiers CSV fusionnés, environ 2,3 millions de flux réseau, 77 caractéristiques par flux et une dizaine de types de trafic (Benign, DDoS, PortScan, Bot, Brute Force, XSS, Injection SQL...).
